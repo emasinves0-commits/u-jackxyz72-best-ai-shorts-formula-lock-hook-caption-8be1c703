@@ -1,27 +1,27 @@
-// Best AI Shorts Formula — Lock Hook, Caption & Retention
+// Best AI Shorts Formula — Lock Hook, Caption & Retention (revision)
 // Emits one compact formula (<=280 characters) for AI Shorts: a hook lock
 // for the first two seconds, a caption system, a second-by-second
 // retention map, and the tool chain, applied beat by beat to the example
 // Short "I Let My AI Farm a Testnet While I Slept".
 //
 // Design: the hook opens on the 06:00 alarm with the overnight balance
-// blurred to "+$41" and the spoken line "AI farmed,I slept", planting a
-// two-part loop (how much, what broke). Captions run karaoke-style in
-// Anton 64 low on frame; numbers and verbs go yellow because they are
-// the proof words eyes trust, and the failure beat flips red. The map
-// spends 2-20s on the agent's three overnight actions (02:00 swap,
-// 03:30 claim, 05:00 bridge), re-hooks at 20-26s with "then it broke",
-// then pays the loop off at 26-30s by unblurring the balance and asking
-// "beat $41 tmrw?", which loops back into frame zero. Veo 3.1 Lite
-// generates, ElevenLabs Janu voices, CapCut captions, and every cut
-// lands on a word boundary. Daily, the same three locks stay fixed and
-// only the balance and the failure swap.
+// clear at "+$47" and the spoken line "AI farmed.1 broke", planting one
+// loop (what broke, which dollars survive). Captions run karaoke-style
+// in Anton 72 at 62% frame height; only dollar amounts and times go
+// yellow because they are the proof words a viewer can check, and the
+// failure word flips red. The map gives each overnight action its own
+// window (02:00 swap +18, 03:30 claim +22, 05:00 bridge +13), re-hooks
+// at 14-21s with the gas failure (-6), then pays the ledger off at
+// 21-30s: the amounts sum to +$47 and "Beat$47?" loops back into
+// frame zero. Runway generates at 9:16/24fps seed 7, ElevenLabs voices
+// at 1.1x, CapCut captions with a 1.5s cut interval. Daily, the seed
+// and font locks stay fixed and only the balance and failure vary.
 
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const FORMULA =
-  "0-2s alarm6:00 blur+$41; 'AI farmed,I slept'; loop:$?/broke. karaoke Anton64 low; yellow=nums+verbs(proof),red=fail. 2-20:02:00swap 03:30claim 05:00bridge,20-26'then it broke',26-30 unblur'beat $41 tmrw?'>0s. Veo3.1Lite,ElevenLabs Janu,CapCut,cut@word. Daily same locks,swap$/fail";
+  "0-2s:06:00alarm+$47,'AI farmed.1 broke'(loop:what?).CAP:karaoke Anton72@62%H,$/time yellow=proof,fail red.2-6:02:00swap+18;6-10:03:30claim+22;10-14:05:00bridge+13;14-21:gas-6(rehook);21-30:+$47,'Beat$47?'>0s.Runway9:16/24fps s7,11Labs1.1x,CapCut/1.5s.Lock s7/font,vary$/fail";
 
 // Gate rails from the competition rules: UTF-8 text of 1 to 280
 // characters, not only white space. Fail loudly rather than emit an
