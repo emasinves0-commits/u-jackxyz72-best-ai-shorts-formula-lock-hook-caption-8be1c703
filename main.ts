@@ -211,8 +211,38 @@ function assertAsciiOnly(text: string): void {
 }
 
 function ledgerSummary(): string {
-  const parts = LEDGER.map((e) => `${e.window}:${e.deltaUsd >= 0 ? "+" : ""}${e.deltaUsd}`);
+  const parts = LEDGER.map((e) => `${e.window}:${e.delta >= 0 ? "+" : ""}${e.delta}`);
   return `${parts.join(" ")} = +${ledgerSum(LEDGER)}`;
+}
+
+// Stage-2 revision (cure): the payoff window is part of the argument,
+// not decoration. It must open only after the last ledger window has
+// closed (the viewer finishes adding before the loop question lands),
+// and the whole Short must fit the 30-second budget the hook promises.
+// describeLedger() renders the same arithmetic as prose so a human
+// editor can audit the celah without reading the formula string.
+
+const PAYOFF_WINDOW: [number, number] = [21, 30];
+const TOTAL_BUDGET_SECONDS = 30;
+
+function assertPayoffWindow(): void {
+  const [payoffStart, payoffEnd] = PAYOFF_WINDOW;
+  const lastLedgerEnd = Math.max(...LEDGER.map((e) => parseWindow(e.window)[1]));
+  if (payoffStart < lastLedgerEnd) {
+    throw new Error(
+      `payoff opens at ${payoffStart}s before ledger closes at ${lastLedgerEnd}s`,
+    );
+  }
+  if (payoffEnd > TOTAL_BUDGET_SECONDS) {
+    throw new Error(`payoff ends at ${payoffEnd}s, budget is ${TOTAL_BUDGET_SECONDS}s`);
+  }
+}
+
+function describeLedger(): string {
+  const beats = LEDGER.map(
+    (e) => `${e.window}s ${e.action} ${formatDelta(e.delta)}${e.rehook ? " (rehook)" : ""}`,
+  );
+  return `ledger ${beats.join(", ")} closes at +${ledgerSum(LEDGER)} for the ${PAYOFF_WINDOW[0]}-${PAYOFF_WINDOW[1]}s payoff`;
 }
 
 function assertSegmentsPresent(text: string): void {
@@ -232,12 +262,15 @@ function outputDir(): string {
 function main(): void {
   assertLedgerCloses();
   assertWindowsMonotonic();
+  assertPayoffWindow();
   const formula = assembleFormula();
   assertFormulaFitsGate(formula);
   assertAsciiOnly(formula);
   assertSegmentsPresent(formula);
-  // ledgerSummary() stays a design-time audit aid: "+18 +22 +13 -6 = +47"
+  // Design-time audit aids: ledgerSummary() = "+18 +22 +13 -6 = +47",
+  // describeLedger() spells the same beats out for a human editor.
   void ledgerSummary();
+  void describeLedger();
   const dir = outputDir();
   mkdirSync(dir, { recursive: true });
   const target = join(dir, "entry.txt");
